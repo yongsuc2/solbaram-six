@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>솔바람 · 여섯의 원정</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d171c;--card:#152429;--line:#2c4046;--gold:#ffc372;--muted:#9eb5ba;--green:#88dcc1}
+body{margin:0;background:radial-gradient(ellipse at 40% 10%,#192e32,transparent 60%),var(--bg);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#f0f5f1;min-height:100vh;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;padding:0 30px;margin:auto}
+header{background:#0e1b1ff2;border-bottom:1px solid var(--line)}
+.nav,.logo,nav,.heading,.actions,.row,.control,#speed,footer{display:flex;align-items:center;gap:12px}
+.nav{height:72px;gap:52px}.logo{font:bold 25px Georgia,serif;letter-spacing:2px;gap:8px;color:#fff0ce}
+nav{height:100%;gap:20px}.saved{margin-left:auto;color:var(--muted);font-size:14px}.saved:before{content:'◆';color:var(--green);margin-right:7px;font-size:10px}
+button,select,input{font:inherit;color:inherit;background:#20343a;border:1px solid #365057;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:600;min-height:42px}
+button:hover,select:hover{filter:brightness(1.22)}button:disabled{opacity:.5;cursor:wait}button:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+select{appearance:none;padding-right:35px;background-image:linear-gradient(45deg,transparent 50%,#bad2cd 50%),linear-gradient(135deg,#bad2cd 50%,transparent 50%);background-position:calc(100% - 17px) center,calc(100% - 12px) center;background-size:5px 5px;background-repeat:no-repeat}
+nav button{height:100%;font-size:16px;background:none;border:none;border-radius:0;color:var(--muted);border-bottom:3px solid transparent}
+nav .active{border-color:var(--gold);color:var(--gold)}.primary{background:var(--gold);border-color:#ffce85;color:#272218}
+.heading,.row,footer{justify-content:space-between}.heading{margin:28px 0 20px}.eyebrow{font-size:14px;color:var(--green);font-weight:700;letter-spacing:2px}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:19px}
+.board,.below{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(315px,1fr);gap:18px}
+.field,aside,.card,.metrics{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.field{display:flex;flex-direction:column}.scene{position:relative;flex:auto;display:grid;min-height:310px}.scene canvas{width:100%;height:100%;position:absolute;inset:0}
+canvas{image-rendering:pixelated}
+.time,#foe{position:absolute;top:16px;left:16px;background:#10212bcf;padding:6px 12px;border-radius:7px;font-size:14px;font-weight:bold;letter-spacing:.5px}
+#foe{left:auto;right:16px}
+.control{padding:15px 18px;justify-content:space-between}.control .primary{min-width:145px}#speed{gap:3px;padding:3px;background:#0e191d;border-radius:10px}#speed button{padding:6px 12px;background:none;border:0;min-height:34px;color:var(--muted);font-size:14px}#speed .active{color:var(--green);background:#25443f}
+aside,.card{padding:18px 22px}.pill{font-size:14px;background:#234039;color:var(--green);border-radius:6px;padding:3px 9px}
+.member{display:flex;gap:12px;align-items:center;margin-top:11px}
+.member canvas{border-radius:9px;background:#0d1b20;width:48px;height:48px}.member>div{flex:1}.member .row{font-size:14px;margin-bottom:4px}.member small,#deaths{color:var(--muted);font-size:13px}
+.track{height:5px;background:#0a151b;border-radius:3px;margin-top:4px;overflow:hidden}
+.track i{display:block;background:#77d8ac;height:100%}.track.mp i{background:#6dafe5}
+.metrics{margin:18px 0;display:grid;grid-template-columns:repeat(5,1fr);padding:19px 0}
+.metrics div{padding:0 22px;border-right:1px solid var(--line)}.metrics div:last-child{border:0}
+.metrics span,.steps span{display:block;color:var(--muted);font-size:14px}.metrics b{display:block;font-size:23px;margin-top:4px;letter-spacing:-.5px}.metrics div:nth-child(3) b{color:var(--gold)}.metrics div:last-child b{color:var(--green)}
+.below{grid-template-columns:1.25fr 1fr}.card .row button{font-size:14px;padding:6px 10px;min-height:32px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 0}
+.steps div{border-top:3px solid var(--line);padding-top:9px}.steps .on{border-color:var(--gold)}.steps b{font-size:15px}
+#log{font-size:14px;margin-top:10px;line-height:1.75}#log span{color:var(--green);margin-right:12px}
+footer{padding:24px 0;color:var(--muted);font-size:13px}
+dialog{max-width:min(94vw,550px);background:var(--card);border:1px solid var(--line);color:inherit;padding:25px;border-radius:15px}dialog::backdrop{background:#050b10c9}
+p{color:#bdd0d2;margin:16px 0;line-height:1.65}#presets,.flex{display:flex;gap:8px;flex-wrap:wrap}#presets button{font-size:14px;padding:6px 11px}#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}#slots select{width:100%}input{width:106px}dialog .actions{justify-content:flex-end}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:14px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted)}td:first-child,th:first-child{text-align:left}.best{color:var(--green);font-weight:bold}.forecasts{margin-top:16px}#results tr:first-child td{background:#213638}
+@media(max-width:950px){.board,.below{grid-template-columns:1fr}#party{display:grid;grid-template-columns:repeat(2,1fr);column-gap:22px}.scene{aspect-ratio:400/198;min-height:auto}.metrics div{padding:0 12px}.metrics b{font-size:18px}.wrap{padding:0 16px}}
+@media(max-width:670px){.nav{height:60px;gap:14px}.logo{font-size:18px;letter-spacing:0}.logo svg{width:27px}nav{gap:8px;margin-left:auto}nav button{font-size:14px;padding:0 3px}.saved{display:none}.heading{margin:18px 0 12px;flex-wrap:wrap}.eyebrow{font-size:12px}h1{font-size:23px}button,select,input{font-size:14px;padding:7px 10px;min-height:36px}select{padding-right:29px}.actions{gap:6px}.time,#foe{font-size:12px;top:7px;padding:4px 6px}.time{left:7px}#foe{right:7px}.control{padding:10px;gap:4px;flex-wrap:wrap}.control .primary{min-width:0}#speed button{padding:2px 6px;font-size:13px;min-height:28px}.member{gap:6px}.member canvas{width:36px;height:36px}.member small{font-size:12px}.member .row{gap:1px;flex-wrap:wrap;font-size:13px}aside,.card{padding:14px}#party{column-gap:12px}.metrics{grid-template-columns:repeat(2,1fr);row-gap:14px;padding:12px 0}.metrics div{border:0}.metrics div:nth-child(3){grid-column:1/-1}.metrics span{font-size:13px}.steps{grid-template-columns:1fr 1fr}#slots{grid-template-columns:1fr 1fr}.board,.below{gap:12px}p{font-size:14px}}
+</style>
+</head><body>
+<header><div class="wrap nav">
+<div class="logo"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="22" cy="18" r="14" fill="#f7bc65"/><path fill="#152429" d="M3 29 14 12l5 9 4-6 14 16Z"/><path fill="none" stroke="#88dcc1" stroke-width="3" d="M2 30h24q7 0 4-5M8 35h13"/></svg>솔바람</div>
+<nav><button class="active" id="gameTab">원정</button><button id="compareTab">조합 비교</button><button id="rules">전투 규칙</button></nav>
+<span class="saved" id="saved">기기 저장</span></div></header>
+<main class="wrap">
+<section id="play">
+<div class="heading"><div><div class="eyebrow" id="route">원정 01</div><h1 id="place">솔잎 언덕</h1></div>
+<div class="actions"><select id="zone" aria-label="사냥터 선택"></select><button id="configure">파티 편성</button></div></div>
+<div class="board">
+<div class="field">
+<div class="scene"><canvas width="400" height="198" id="battle" aria-label="6인 원정대 자동 전투"></canvas>
+<div class="time" id="clock">00:00:00</div><div id="foe"></div></div>
+<div class="control"><button class="primary" id="toggle">▶ 사냥 시작</button><div id="speed"></div><button id="skip">10분 진행</button></div>
+</div>
+<aside><div class="row"><h2>원정대</h2><strong class="pill" id="bonus">도사 +10%</strong></div><div id="party"></div></aside>
+</div>
+<section class="metrics" id="totals"></section>
+<div class="below">
+<section class="card"><div class="row"><h2>성장 기록</h2><button id="forecast">예상 시간 비교</button></div><div class="steps" id="steps"></div></section>
+<section class="card"><div class="row"><h2>전투 일지</h2><span id="deaths"></span></div><div id="log" aria-live="off"></div></section></div>
+</section>
+<section id="analysis" hidden>
+<div class="heading"><div><div class="eyebrow">모의 전투</div><h1>파티 조합 비교</h1></div><button id="back">원정으로</button></div>
+<div class="card">
+<div class="actions flex"><label>시작 레벨 <input id="trialLevel" type="number" min="1" max="99" value="1"></label><label>관측 시간 <select id="duration"><option value="3600">1시간</option><option value="21600">6시간</option><option value="86400">24시간</option></select></label><label>시드 <input id="seed" type="number" value="42" min="1" max="999999"></label><label><input style="min-height:0;width:auto" type="checkbox" id="exact"> 정밀 계산</label><button class="primary" id="run">비교 실행</button><button id="export" disabled>CSV 저장</button></div>
+<p id="status" role="status"></p><div class="scroll" id="results"></div>
+<p>전사 · 도적 · 주술사 · 도사 순으로 인원수를 표시합니다. 사냥터는 자동으로 이동합니다. 생존율은 전체 시간 중 살아 있던 인원·시간의 비율입니다.</p></div>
+<div class="card forecasts"><h2>전원 도달 예상 시간</h2><div class="scroll" id="estimates"></div>
+<p>시작 레벨부터 누적한 게임 시간입니다. 기본은 240초 표본 기반 추정치입니다. 정밀 계산은 게임 시간 최대 1,500만 초까지 매초 계산하며 기기에 따라 몇 분 걸릴 수 있습니다. 승급 재료는 준비된 것으로 가정합니다. 실제 원정 기록에는 영향을 주지 않습니다.</p></div>
+</section>
+<footer>솔바람 · 6인 파티 실험판 <span>로컬 시뮬레이션</span></footer>
+</main>
+<dialog id="setup"><form id="config"><h2>새 원정 편성</h2><p>원하는 조합을 선택하고 여섯 자리를 조정하세요.</p><div id="presets"></div><div id="slots"></div>
+<label>시작 레벨 <input type="number" id="startLv" min="1" max="99" value="1" required></label>
+<p>새 원정을 시작하면 현재 진행 상황과 공용 가방이 초기화됩니다.</p><div class="actions"><button type="button" id="cancel">취소</button><button class="primary">새 원정 시작</button></div></form></dialog>
+<dialog id="help"><h2>전투 규칙</h2>
+<p>여섯 명은 매초 한 번씩 행동합니다. 전사는 적의 공격을 끌고 도적은 근접 공격을 합니다. 주술사는 마법 피해를 입히며 도사는 부활과 치료를 먼저 합니다.</p>
+<p>처치 시 생존자끼리 경험치를 나눕니다. 생존자 2명 이상에 도사가 있으면 10%를 한 번 더한 뒤 인원수로 나누고 소수점은 버립니다. 사망 시 도사가 살리거나 25초 뒤 복귀합니다.</p>
+<p>가방은 5,000전으로 시작합니다. 체력 56% 미만이면 웅담 1개(100전), 마법 직업은 마력 30 미만이면 동동주 1잔을 씁니다. 동동주 1병은 200잔에 10전입니다. 매입가가 확인된 드롭만 자동 판매합니다.</p>
+<p>최저 레벨을 기준으로 자동 이동합니다. 직접 선택하면 현재 전투를 끝내고 즉시 이동합니다. 너무 어려우면 낮은 지역으로 바꾸세요. 99레벨부터 경험치를 체력과 마력으로 교환합니다.</p>
+<p>몬스터 수치와 상점 가격은 수집한 참고표를 사용합니다. 지역 구성, 직업별 공격력, 회복과 복귀 시간은 이 실험판의 가정입니다. 승급 재료 수집과 이동 시간은 제외합니다.</p>
+<button class="primary" id="close">확인</button></dialog>
+<script type="module">
+const data={"jobs":["전사","도적","주술사","도사"],"xp":[[0,300,300,300,300,1200,1200,1200,1200,2400,2400,2400,4800,4800,4800,7200,9600,9600,19200,19200,19200,38400,38400,38400,57600,76800,76800,115200,153600,148100,189300,225000,225000,268800,348300,304500,337500,450000,450000,470760,491520,491520,605760,720000,720000,983040,983040,983040,1440000,1440000,1440000,1634200,1634200,1634200,2400000,2400000,2400000,3500000,5500000,4500000,7400000,7400000,8400000,9320000,8320000,9320000,10452060,11000000,13000000,15000000,17000000,20000000,23000000,25000000,30000000,55000000,22500000,45000000,47500000,50000000,55000000,60000000,65000000,70000000,80000000,90000000,95000000,105000000,105000000,145000000,130000000,100000000,100000000,110000000,120000000,130000000,120000000,220000000,230000000],[0,300,300,300,300,900,780,960,980,1920,1920,1920,3840,3840,3840,7680,7680,7680,15360,15360,15360,30720,30720,30720,61440,61440,61440,122880,122880,122880,180000,180000,180000,247880,247880,247880,360000,360000,360000,391608,391608,391608,578000,578000,578000,783216,783216,783216,1151000,1151000,1151000,1310360,1310360,1310360,1920000,1920000,1920000,3700000,4200000,4200000,5120000,5620000,6120000,7318000,7818000,7318000,8656400,8656400,8656400,5652448,15000000,11500000,11500000,12500000,13500000,19500000,20000000,26500000,23000000,29500000,31500000,38000000,39000000,40000000,42500000,47500000,52500000,57500000,60000000,70000000,80000000,90000000,100000000,100000000,120000000,130000000,150000000,150000000,300000000],[0,300,300,300,300,955,1085,1080,1080,2160,2160,2160,4320,4320,4320,8640,8640,8640,17280,17280,17280,34560,34560,34560,69120,69120,69120,138240,138240,138240,201250,201250,201250,273240,273240,273240,407500,407500,407500,441184,441184,441184,649000,649000,649000,882368,882368,882368,1298000,1298000,1298000,1472280,1472280,1472280,2160000,2160000,2160000,2850000,4850000,4850000,5760000,6760000,7760000,8489000,7489000,8489000,9732177,8777177,12500000,20500000,21000000,26000000,30000000,35000000,35000000,50000000,50000000,60000000,65000000,70000000,75000000,80000000,90000000,95000000,100000000,105000000,110000000,110000000,120000000,120000000,30000000,130000000,150000000,160000000,160000000,170000000,190000000,200000000,200000000],[0,300,300,300,300,1045,865,1210,1440,2030,1930,1990,4320,4320,4320,8640,8630,8650,17280,17280,17280,34330,34230,34280,69060,69060,69060,139120,139120,139120,191250,191250,161480,217880,267880,393730,407500,407500,407500,441182,441180,441189,644000,644000,644000,882368,882368,882368,1298000,1298000,1298000,1487280,1487280,1487280,2160000,2160000,2160000,3342750,4852252,4349998,6580000,6830000,7330000,7994000,7994000,7994000,9776730,9413200,10413200,10948974,12100000,17852250,19250000,20000000,21750000,28500000,30000000,32000000,39000000,39750000,42000000,49000000,50750000,57500000,62250000,70000000,80000000,90250000,100000000,100000000,115000000,191250000,130000000,130000000,140000000,42500000,150000000,150000000,167500000]],"growth":[[[0,0],[45,25],[45,25],[45,25],[45,25],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10]],[[0,0],[45,25],[45,25],[45,25],[45,25],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20]],[[0,0],[45,25],[45,25],[45,25],[45,25],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35]],[[0,0],[45,25],[45,25],[45,25],[45,25],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30]]],"promotions":[[[70000,0,"팔괘*1"],[200000,0,"수룡의비늘*1|화룡의비늘*1"],[600000,0,"천성현의증표*1"]],[[65000,0,"팔괘*1"],[220000,0,"수룡의비늘*1|화룡의비늘*1"],[600000,0,"천성현의증표*1"]],[[30000,20000,"팔괘*1"],[150000,100000,"수룡의비늘*1|화룡의비늘*1"],[300000,500000,"천성현의증표*1"]],[[25000,25000,"팔괘*1"],[80000,70000,"수룡의비늘*1|화룡의비늘*1"],[250000,250000,"천성현의증표*1"]]],"tiers":[[[[0,10000000,50],[800000,20000000,50],[1000000,50000000,50],[1200000,100000000,50],[1500000,200000000,50],[1700000,300000000,50],[2000000,400000000,50],[2200000,600000000,50],[2500000,900000000,50],[3000000,2000000000,50],[3100000,2000000000,25],[3200000,2000000000,10],[3300000,2000000000,5],[3400000,2000000000,3],[3500000,2000000000,1]],[[0,10000000,25],[100000,40000000,25],[150000,50000000,25],[200000,100000000,25],[250000,200000000,25],[300000,200000000,25],[400000,400000000,25],[450000,600000000,25],[500000,1000000000,25],[550000,2000000000,25],[600000,2000000000,15],[650000,2000000000,10],[700000,2000000000,5]]],[[[0,10000000,50],[800000,20000000,50],[1000000,50000000,50],[1200000,100000000,50],[1500000,200000000,50],[1700000,300000000,50],[2000000,400000000,50],[2200000,600000000,50],[2500000,900000000,50],[3000000,2000000000,50],[3100000,2000000000,25],[3200000,2000000000,10],[3300000,2000000000,5],[3400000,2000000000,3],[3500000,2000000000,1]],[[0,10000000,25],[100000,40000000,25],[150000,50000000,25],[200000,100000000,25],[250000,200000000,25],[300000,200000000,25],[400000,400000000,25],[450000,600000000,25],[500000,1000000000,25],[550000,2000000000,25],[600000,2000000000,15],[650000,2000000000,10],[700000,2000000000,5]]],[[[0,10000000,50],[400000,20000000,50],[500000,50000000,50],[600000,100000000,50],[700000,200000000,50],[800000,300000000,50],[900000,400000000,50],[1000000,600000000,50],[1100000,900000000,50],[1200000,1200000000,50],[1250000,2000000000,50],[1300000,2000000000,25],[1400000,2000000000,10],[1500000,2000000000,5]],[[0,10000000,25],[600000,20000000,25],[700000,50000000,25],[800000,100000000,25],[900000,200000000,25],[1000000,300000000,25],[1100000,400000000,25],[1200000,600000000,25],[1400000,900000000,25],[1550000,2000000000,25],[1600000,2000000000,15],[1650000,2000000000,10],[1700000,2000000000,5],[1750000,2000000000,3],[1800000,2000000000,1]]],[[[0,10000000,50],[400000,20000000,50],[500000,50000000,50],[600000,100000000,50],[700000,200000000,50],[800000,300000000,50],[900000,400000000,50],[1000000,600000000,50],[1100000,900000000,50],[1200000,1200000000,50],[1250000,2000000000,50],[1300000,2000000000,25],[1400000,2000000000,10],[1500000,2000000000,5]],[[0,10000000,25],[600000,20000000,25],[700000,50000000,25],[800000,100000000,25],[900000,200000000,25],[1000000,300000000,25],[1100000,400000000,25],[1200000,600000000,25],[1400000,900000000,25],[1550000,2000000000,25],[1600000,2000000000,15],[1650000,2000000000,10],[1700000,2000000000,5],[1750000,2000000000,3],[1800000,2000000000,1]]]],"zones":[{"level":1,"name":"솔잎 언덕","mobs":[{"id":1,"name":"다람쥐","hp":15,"xp":10,"ac":100,"ai":"RETALIATE","delay":2.0,"min":1.0,"max":2.0,"loot":[["도토리",1.43,5]]},{"id":4,"name":"삽사리","hp":67,"xp":120,"ac":67,"ai":"RETALIATE","delay":1.3,"min":11.0,"max":21.0,"loot":[["고기",0.5,15]]}]},{"level":6,"name":"이끼 숲","mobs":[{"id":177,"name":"시궁쥐","hp":300,"xp":150,"ac":95,"ai":"RETALIATE","delay":1.0,"min":8.0,"max":10.0,"loot":[["쥐고기",0.75,10]]},{"id":8,"name":"병든쥐","hp":320,"xp":250,"ac":90,"ai":"RETALIATE","delay":1.2,"min":8.0,"max":10.0,"loot":[["쥐고기",0.75,10]]}]},{"level":13,"name":"은빛 골짜기","mobs":[{"id":9,"name":"독사","hp":720,"xp":1000,"ac":75,"ai":"RETALIATE","delay":1.2,"min":19.5,"max":25.5,"loot":[["뱀고기",0.6,20]]},{"id":12,"name":"청순록","hp":1300,"xp":2500,"ac":40,"ai":"AGGRESSIVE","delay":1.2,"min":18.0,"max":22.0,"loot":[["사슴고기",0.7,30]]}]},{"level":23,"name":"단풍 고개","mobs":[{"id":316,"name":"산돼지","hp":1500,"xp":2500,"ac":30,"ai":"AGGRESSIVE","delay":1.0,"min":68.0,"max":72.0,"loot":[["산돼지고기",0.5,100]]},{"id":14,"name":"흑여우","hp":2300,"xp":3800,"ac":20,"ai":"RETALIATE","delay":1.2,"min":46.5,"max":53.5,"loot":[["여우모피",0.6,40]]},{"id":317,"name":"숲돼지","hp":2000,"xp":4500,"ac":20,"ai":"AGGRESSIVE","delay":1.0,"min":70.0,"max":74.0,"loot":[["숲돼지고기",0.5,200]]}]},{"level":34,"name":"노을 길","mobs":[{"id":17,"name":"불여우","hp":2750,"xp":13000,"ac":10,"ai":"AGGRESSIVE","delay":1.2,"min":39.0,"max":46.0,"loot":[["여우모피",0.6,40]]},{"id":318,"name":"홍돼지","hp":5000,"xp":25000,"ac":0,"ai":"AGGRESSIVE","delay":1.0,"min":83.0,"max":87.0,"loot":[["철단도",0.2,400],["철도",0.5,750]]},{"id":325,"name":"자호","hp":6000,"xp":25000,"ac":0,"ai":"AGGRESSIVE","delay":1.1,"min":109.0,"max":122.0,"loot":[["자호의가죽",0.4,75]]}]},{"level":48,"name":"황혼 사원","mobs":[{"id":319,"name":"구미호","hp":9999,"xp":50000,"ac":-10,"ai":"AGGRESSIVE","delay":1.0,"min":88.0,"max":92.0,"loot":[["여우모피",0.6,40]]},{"id":333,"name":"거미","hp":8000,"xp":55000,"ac":-10,"ai":"AGGRESSIVE","delay":1.1,"min":155.0,"max":165.0,"loot":[["호박",0.15,500]]},{"id":339,"name":"전갈","hp":8000,"xp":85000,"ac":-10,"ai":"AGGRESSIVE","delay":1.1,"min":160.0,"max":200.0,"loot":[["호박",0.15,500]]}]},{"level":61,"name":"돌인형 정원","mobs":[{"id":329,"name":"목각인형","hp":17000,"xp":110000,"ac":-13,"ai":"AGGRESSIVE","delay":1.1,"min":230.0,"max":270.0,"loot":[["호박",0.15,500]]},{"id":346,"name":"해골","hp":18000,"xp":130000,"ac":-15,"ai":"AGGRESSIVE","delay":1.1,"min":100.0,"max":150.0,"loot":[["호박",0.1,500]]},{"id":352,"name":"유령","hp":18000,"xp":130000,"ac":-15,"ai":"AGGRESSIVE","delay":1.1,"min":180.0,"max":220.0,"loot":[["호박",0.1,500]]}]},{"level":72,"name":"잿빛 성터","mobs":[{"id":348,"name":"해골전사","hp":20000,"xp":200000,"ac":-20,"ai":"AGGRESSIVE","delay":1.1,"min":150.0,"max":170.0,"loot":[["현철중검",0.15,2000]]},{"id":349,"name":"해골도적","hp":20000,"xp":200000,"ac":-20,"ai":"AGGRESSIVE","delay":1.1,"min":150.0,"max":170.0,"loot":[["야월도",0.15,1500]]},{"id":359,"name":"흑해골","hp":20000,"xp":170000,"ac":-15,"ai":"AGGRESSIVE","delay":1.1,"min":200.0,"max":250.0,"loot":[["진호박",0.1,750]]}]},{"level":84,"name":"도깨비 능선","mobs":[{"id":371,"name":"도깨비","hp":38000,"xp":300000,"ac":-24,"ai":"AGGRESSIVE","delay":1.1,"min":290.0,"max":330.0,"loot":[["호박",0.15,500]]},{"id":372,"name":"도깨비불","hp":38000,"xp":300000,"ac":-24,"ai":"AGGRESSIVE","delay":1.1,"min":255.0,"max":342.5,"loot":[["호박",0.15,500]]},{"id":369,"name":"사령","hp":30000,"xp":250000,"ac":-20,"ai":"AGGRESSIVE","delay":1.1,"min":210.0,"max":250.0,"loot":[["철검",0.016666666666666666,2000]]}]},{"level":93,"name":"해무 협곡","mobs":[{"id":383,"name":"몽달귀신","hp":50000,"xp":450000,"ac":-44,"ai":"AGGRESSIVE","delay":0.9,"min":895.0,"max":905.0,"loot":[["진호박",0.2,750],["호박",0.2,500]]},{"id":388,"name":"불귀신","hp":50000,"xp":500000,"ac":-44,"ai":"AGGRESSIVE","delay":0.9,"min":800.0,"max":1200.0,"loot":[["진호박",0.2,750],["호박",0.2,500]]},{"id":398,"name":"청달걀귀신","hp":50000,"xp":710000,"ac":-44,"ai":"AGGRESSIVE","delay":0.9,"min":800.0,"max":1200.0,"loot":[["청호박",0.2,500]]}]},{"level":99,"name":"붉은 봉우리","mobs":[{"id":423,"name":"폭염익룡","hp":130000,"xp":1400000,"ac":-50,"ai":"AGGRESSIVE","delay":1.0,"min":1795.0,"max":1805.0,"loot":[["염룡의꼬리",0.05,25000]]},{"id":1087,"name":"고양인어","hp":90000,"xp":600000,"ac":-40,"ai":"RUN_AWAY","delay":0.9,"min":600.0,"max":700.0,"loot":[["인어의심장",0.03571428571428571,5000]]},{"id":486,"name":"파선녀","hp":90000,"xp":780000,"ac":-44,"ai":"AGGRESSIVE","delay":1.0,"min":295.0,"max":305.0,"loot":[["호박",0.3,500]]}]},{"level":100,"name":"구름 절벽","mobs":[{"id":1036,"name":"선비평민","hp":600000,"xp":2000000,"ac":-45,"ai":"AGGRESSIVE","delay":0.9,"min":5500.0,"max":5600.0,"loot":[["녹호박단추",0.15,300]]},{"id":1037,"name":"선비검객","hp":700000,"xp":2500000,"ac":-45,"ai":"AGGRESSIVE","delay":0.9,"min":7000.0,"max":7500.0,"loot":[["녹호박단추",0.15,300]]}]},{"level":101,"name":"월영산 정상","mobs":[{"id":1135,"name":"월연","hp":1340000,"xp":5600000,"ac":-80,"ai":"AGGRESSIVE","delay":0.9,"min":4515.0,"max":4525.0,"loot":[["황호박",0.35,500]]},{"id":1131,"name":"파연","hp":1300000,"xp":4700000,"ac":-80,"ai":"AGGRESSIVE","delay":0.9,"min":4515.0,"max":4525.0,"loot":[["진호박",0.35,750]]},{"id":1137,"name":"월선","hp":1340000,"xp":6800000,"ac":-80,"ai":"AGGRESSIVE","delay":0.9,"min":4515.0,"max":4525.0,"loot":[["자호박",0.35,500]]}]}],"items":[{"uses":1,"hp":500,"mp":0,"name":"웅담","price":100},{"uses":200,"hp":-1,"mp":30,"name":"동동주","price":10}]}
+
+const presets=[
+ {name:'균형형',party:[0,0,1,2,2,3]},
+ {name:'마법 집중',party:[0,2,2,2,2,3]},
+ {name:'이중 회복',party:[0,1,1,2,3,3]},
+ {name:'근접 돌격',party:[0,0,1,1,1,3]},
+ {name:'무도사',party:[0,0,1,1,2,2]}
+]
+const divide=(exp,n,poet)=>n?Math.floor(exp*(poet&&n>1?11:10)/(10*n)):0
+const {xp,growth,promotions,tiers,zones,items}=data
+const copy=structuredClone
+function next(h){
+ if(h.lv<99)return xp[h.job][h.lv]
+ if(h.stage===3)return Infinity
+ const goal=promotions[h.job][h.stage]
+ for(let i=0;i<2;i++){
+  const base=i?h.mana:h.max
+  if(base<goal[i]){
+   const [,price,add]=tiers[h.job][i].findLast(r=>r[0]<=base)
+   return [price,i,add]
+  }
+ }
+ return 0
+}
+function gain(h,amount){
+ h.xp+=amount
+ h.total+=amount
+ while(h.stage<3){
+  const need=next(h)
+  if(Array.isArray(need)){
+   if(h.xp<need[0])break
+   h.xp-=need[0]
+   if(need[1]){h.mana+=need[2];h.mp+=need[2]}
+   else {h.max+=need[2];h.hp+=need[2]}
+  }else if(need===0){h.stage++}
+  else if(h.xp>=need){
+   h.xp-=need
+   const [hp,mp]=growth[h.job][h.lv++]
+   h.max+=hp+5;h.mana+=mp+5;h.hp=h.max;h.mp=h.mana
+  }else break
+ }
+}
+function hero(job,id,level){
+ const h={id,job,lv:1,stage:0,xp:0,total:0,hp:120,max:120,mp:60,mana:60,down:0,deaths:0,damage:0,healing:0}
+ while(h.lv<level)gain(h,next(h))
+ return h
+}
+function create({party=presets[0].party,level=1,zone=-1,seed=42}={}){
+ if(!Array.isArray(party)||party.length!==6||party.some(j=>!Number.isInteger(j)||j<0||j>3))throw Error('직업 6명을 선택하세요.')
+ if(!Number.isInteger(level)||level<1||level>99||!Number.isInteger(zone)||zone< -1||zone>=zones.length||!Number.isInteger(seed))throw Error('잘못된 시작 설정')
+ const s={version:1,seed,level,zone,route:0,time:0,kills:0,earned:0,coins:5000,spent:0,gross:0,herbs:0,cups:0,left:0,deadTime:0,wipes:0,marks:[level===99?0:null,null,null,null],team:party.map((j,i)=>hero(j,i,level)),enemy:null}
+ spawn(s)
+ return restore(s)
+}
+function rand(s){
+ s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0
+ return s.seed/4294967296
+}
+function spawn(s){
+ const rank=Math.min(...s.team.map(h=>h.lv+h.stage))
+ s.route=s.zone<0?zones.findLastIndex(z=>rank>=z.level):s.zone
+ const pool=zones[s.route].mobs
+ const m=pool[Math.floor(rand(s)*pool.length)]
+ s.enemy={...m,maxHp:m.hp,wait:Math.min(1,m.delay),threat:Array(6).fill(0),target:-1}
+}
+function use(s,h,i){
+ const item=items[i]
+ if(i&&h.hp<=1)return
+ if(!i||!s.left){
+  if(s.coins<item.price)return
+  s.coins-=item.price;s.spent+=item.price
+  if(i)s.left=item.uses
+ }
+ if(i){s.cups++;s.left--}else s.herbs++
+ h.hp=Math.min(h.max,h.hp+item.hp);h.mp=Math.min(h.mana,h.mp+item.mp)
+}
+function tick(s,emit){
+ const t=s.team,e=s.enemy
+ s.time++
+ for(const h of t){
+  if(!h.hp){
+   s.deadTime++
+   if(--h.down<=0){h.hp=h.max;h.mp=h.mana;emit('return',h.id)}
+  }
+ }
+ for(const h of t){
+  if(!h.hp)continue
+  const j=h.job
+  h.mp=Math.min(h.mana,h.mp+Math.ceil(h.mana*.0008))
+  if(h.mp<30&&j>=2)use(s,h,1)
+  if(h.hp<h.max*.56)use(s,h,0)
+  if(j===3){
+   const ghost=t.find(x=>!x.hp)
+   if(ghost&&h.mp>=40){
+    h.mp-=40;ghost.hp=Math.ceil(ghost.max*.55);ghost.down=0
+    emit('revive',ghost.id,h.id);continue
+   }
+   let low=h
+   for(const a of t)if(a.hp&&a.hp/a.max<low.hp/low.max)low=a
+   if(low.hp<low.max*.72&&h.mp>=15){
+    const heal=Math.min(low.max-low.hp,Math.ceil(35+h.lv*4+h.mana*.15))
+    low.hp+=heal;h.mp-=15;h.healing+=heal;emit('heal',low.id,heal);continue
+   }
+  }
+  const spell=j>=2&&h.mp>=18
+  if(spell)h.mp-=18
+  const power=9+h.lv*1.5+h.lv**2*.106+(h.max+h.mana)*.071
+  const scale=spell?(j===2?1.68:.79):[1,1.2,.42,.43][j]
+  const crit=rand(s)<.2
+  const raw=power*scale*(.8+rand(s)*.4)*(crit?2:1)
+  const damage=Math.min(e.hp,Math.max(1,Math.floor(raw*Math.max(.12,1+e.ac/100))))
+  e.hp-=damage;h.damage+=damage
+  e.threat[h.id]+=damage*(j===0?2:1)
+  emit(crit?'critical':'attack',h.id,damage)
+  if(e.hp<=0){
+   const live=t.filter(a=>a.hp>0)
+   const share=divide(e.xp,live.length,live.some(a=>a.job===3))
+   for(const a of live)gain(a,share)
+   let gold=0
+   for(const [,qty,price] of e.loot)gold+=(Math.floor(qty)+Number(rand(s)<qty%1))*price
+   s.gross+=gold;s.coins+=gold;s.kills++;s.earned+=share*live.length
+   for(let m=0;m<4;m++)if(s.marks[m]===null&&t.every(a=>a.lv===99&&a.stage>=m))s.marks[m]=s.time
+   emit('kill',e.name,{share,gold})
+   spawn(s)
+   return
+  }
+ }
+ e.wait-=1
+ while(e.wait<=0){
+  e.wait+=e.delay
+  if(['NONE','INERT'].includes(e.ai)||e.max<=0)break
+  const alive=t.filter(h=>h.hp)
+  if(!alive.length)break
+  const top=alive.reduce((p,h)=>e.threat[p.id]>=e.threat[h.id]?p:h)
+  let victim=t[e.target]
+  if(!victim?.hp||e.threat[top.id]>1.1*e.threat[victim.id])victim=top
+  e.target=victim.id
+  const d=Math.floor((e.min+rand(s)*(e.max-e.min+1))*[.63,.86,1,.93][victim.job])
+  victim.hp=Math.max(0,victim.hp-d)
+  emit('hit',victim.id,d)
+  if(!victim.hp){
+   victim.down=25;victim.deaths++;e.threat[victim.id]=0
+   emit('death',victim.id)
+   if(alive.length===1)s.wipes++
+  }
+ }
+}
+function restore(state){
+ const s=copy(state)
+ if(s.version!==1||s.team.length!==6)throw Error('지원하지 않는 저장 형식')
+ const listeners=new Set()
+ const emit=(type,actor,value)=>{for(const fn of listeners)fn({time:s.time,type,actor,value})}
+ return {
+  view:()=>copy(s),
+  on(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
+  route(i){if(!Number.isInteger(i)||i< -1||i>=zones.length)throw Error('알 수 없는 지역');s.zone=i;spawn(s)},
+  run(seconds){
+   if(!Number.isSafeInteger(seconds)||seconds<0)throw Error('정수 초를 입력하세요.')
+   for(let n=0;n<seconds;n++)tick(s,emit)
+  }
+ }
+}
+function report(s){
+ const rate=3600/(s.time||1)
+ return {seconds:s.time,kills:s.kills,kph:Math.round(s.kills*rate),xpHour:Math.round(s.earned*rate/6),
+  herbs:s.herbs,cups:s.cups,gross:s.gross,spent:s.spent,net:s.gross-s.spent,
+  uptime:+(100*(1-s.deadTime/(6*(s.time||1)))).toFixed(3),
+  deaths:s.team.reduce((a,h)=>a+h.deaths,0),wipes:s.wipes,marks:s.marks}
+}
+function distance(h){
+ if(h.lv<99)return xp[h.job].slice(h.lv,Math.min(99,h.lv+4)).reduce((a,b)=>a+b,0)-h.xp
+ if(h.stage===3)return Infinity
+ let sum=-h.xp
+ for(let i=0;i<2;i++){
+  let base=i?h.mana:h.max
+  const goal=promotions[h.job][h.stage][i]
+  const rows=tiers[h.job][i]
+  while(base<goal){
+   const [,price,inc]=rows.findLast(r=>r[0]<=base)
+   const end=Math.min(goal,rows.find(r=>r[0]>base)?.[0]??goal)
+   const count=Math.ceil((end-base)/inc)
+   sum+=price*count;base+=inc*count
+  }
+ }
+ return sum
+}
+function project(config={}){
+ let sim=create(config)
+ for(let pass=0;pass<1800;pass++){
+  const prev=sim.view()
+  sim.run(240)
+  const s=sim.view()
+  if(s.marks[3]!==null)return s.marks
+  const gains=s.team.map((h,i)=>h.total-prev.team[i].total)
+  if(!gains.some(Boolean))return s.marks
+  if(prev.route!==s.route||prev.team.some((h,i)=>h.stage!==s.team[i].stage||h.lv!==s.team[i].lv))continue
+  let factor=Infinity
+  for(const h of s.team)if(gains[h.id])factor=Math.min(factor,distance(h)/gains[h.id]*(h.lv===99?.60:.98))
+  if(!Number.isFinite(factor))return s.marks
+  if(factor<1)continue
+  const steps=Math.floor(factor)
+  s.time+=steps*240
+  s.coins=Math.max(0,s.coins+steps*(s.coins-prev.coins))
+  for(const h of s.team){
+   const down=!h.hp
+   gain(h,gains[h.id]*steps)
+   if(down)h.hp=0
+  }
+  sim=restore(s)
+ }
+ return sim.view().marks
+}
+function compare(config,seconds=3600){
+ const sim=create(config)
+ sim.run(seconds)
+ return {...report(sim.view()),projectedSeconds:project(config)}
+}
+
+const {mount,colors,portrait}=(()=>{
+const colors=['#ff926b','#cb9bff','#68c9ff','#69e2b1']
+const dark='#161d33'
+function figures(c){
+ const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ function actor(x,y,job,pose=0,dead=false){
+  c.save();c.translate(Math.round(x),Math.round(y))
+  if(dead)c.globalAlpha=.4
+  const a=colors[job],b=['#a43e42','#74518d','#275c99','#2c8977'][job]
+  box(-6,0,14,2,'#151d3266')
+  box(-4,-3,4,4,dark);box(2,-3,4,4,dark)
+  box(-5,-10,11,8,dark);box(-4,-10,9,7,b);box(-6,-8,3,6,dark)
+  box(-5,-8,2,5,a);box(0,-9,3,6,a);box(-4,-6,9,1,'#ffe3a2')
+  box(-6,-18,13,9,dark);box(-4,-19,9,2,dark)
+  box(-3,-15,9,5,'#e8a16d');box(-2,-15,8,4,'#ffe2ae')
+  box(0,-14,1,2,dark);box(5,-14,1,2,dark)
+  box(-6,-17,12,3,'#312637');box(-6,-15,3,6,'#312637')
+  box(-8,-19,4,3,dark);box(-9,-18,2,7,b)
+  box(-6,-17,13,2,a)
+  if(job===0){box(-5,-19,10,2,'#b35541');box(-2,-21,4,3,'#eabe73')}
+  if(job===1){box(-6,-12,12,3,b);box(-9,-15,4,2,a)}
+  if(job===2){box(-8,-17,17,2,dark);box(-4,-21,9,4,b);box(-1,-24,4,4,b);box(-4,-18,9,1,a)}
+  if(job===3){box(-6,-18,13,3,'#fff3c8');box(2,-19,2,5,a);box(-3,-22,4,4,dark)}
+  box(4,-8,4,2,'#ffe0a5')
+  c.translate(7,-7);if(pose)c.rotate(.9)
+  if(job<2){
+   box(0,-9,2,13,dark);box(0,-9,1,9,'#ebfffd');box(1,-11,1,10,'#91bfd0');box(-1,-1,5,1,'#ffc06b')
+  }else{
+   box(0,-9,1,14,'#81533d');box(-1,-11,3,4,a);box(0,-10,1,2,'#fff9d2')
+  }
+  c.restore()
+ }
+ return {box,actor}
+}
+function portrait(canvas,job){
+ const c=canvas.getContext('2d');c.clearRect(0,0,32,32);figures(c).actor(15,28,job)
+}
+function landscape(route){
+ const layer=document.createElement('canvas');layer.width=400;layer.height=198
+ const c=layer.getContext('2d'),{box}=figures(c)
+ let seed=117+route
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const g=c.createLinearGradient(0,0,0,120)
+ const night=route>=8
+ g.addColorStop(0,night?'#263367':'#4885a5');g.addColorStop(.43,night?'#94629c':'#8fc9cd');g.addColorStop(.86,night?'#ef997b':'#ffcb91')
+ c.fillStyle=g;c.fillRect(0,0,400,198)
+ for(let i=-19;i<=19;i++){
+  const dx=Math.round(Math.sqrt(19*19-i*i))
+  box(259-dx,50+i,dx*2,1,night?'#ffeace':'#fff9cb')
+ }
+ for(let i=0;i<28;i++){
+  const x=rand()*400,y=rand()*68
+  box(x,y,25+rand()*55,1,'#fff0c775');box(x+11,y-2,10+rand()*24,2,'#fff0c752')
+ }
+ for(let j=0;j<3;j++){
+  let noise=0
+  for(let x=0;x<400;x++){
+   noise=noise*.90+rand()*3-1.5
+   const y=75+j*18-20*Math.sin(x*.032+j*2)-8*Math.sin(x*.088+j)-10*Math.cos(x*.013)+noise
+   box(x,y,1,130,['#65849d','#446586','#314c66'][j])
+   if(j===2&&x%4===0)box(x,y-rand()*5,2,7,'#314c66')
+  }
+ }
+ for(let x=0;x<400;x+=2){
+  box(x,105+rand()*3,2,40,'#5a94a3')
+  box(x,113+rand()*18,rand()*10,1,'#a5d2c8')
+ }
+ const pine=(x,y,h)=>{
+  box(x-1,y-h,3,h,'#203540')
+  for(let j=0;j<4;j++){
+   const w=h*(.11+j*.04),top=y-h+j*h*.16
+   for(let n=0;n<9;n++)box(x-w*n/9,top+n*h/48,Math.ceil(2*w*n/9)+1,2,j%2?'#204656':'#285765')
+  }
+ }
+ for(let x=0;x<400;x+=8)if(x<127||x>300)pine(x,136,21+rand()*55)
+ function roof(x,y,w){
+  for(let n=-w;n<=w;n++){
+   const h=y-7+Math.floor(Math.abs(n)*9/w)-Math.max(0,Math.abs(n)-w+6)
+   box(x+n,h,1,y+5-h,'#152c40');box(x+n,h,1,2,'#5c9996')
+  }
+  box(x-w+2,y+4,2*w-4,2,'#b56445')
+ }
+ for(let j=0;j<3;j++){
+  const w=24-j*5,x=87,y=104-j*16
+  box(x-w+6,y,2*w-12,23,'#8f4a40')
+  for(let k=-w+10;k<w-7;k+=7)box(x+k,y+6,4,8,'#fbd180')
+  roof(x,y,w)
+ }
+ box(87,55,1,12,'#182b3c')
+ for(let x=0;x<400;x+=4)box(x,131+rand()*3,4,68,'#224752')
+ for(let y=139;y<198;y+=5){
+  let x=-rand()*25
+  while(x<400){
+   const w=11+rand()*27
+   box(x,y,w-1,4,['#556969','#5a7776','#637877','#496568'][Math.floor(rand()*4)])
+   box(x+1,y,w-3,1,'#afc79855');x+=w
+  }
+ }
+ for(let i=0;i<170;i++)box(rand()*400,132+rand()*8,rand()*5,rand()*3,rand()<.4?'#91bd6a':'#48765c')
+ for(const x of [26,373]){
+  box(x-2,90,4,54,'#392e34');box(x-7,96,14,2,'#392e34')
+  box(x-5,98,10,12,'#b54536');box(x-4,99,8,9,'#ff9b48');box(x-2,100,4,7,'#ffea8a');box(x,110,1,6,'#d84938')
+ }
+ for(let x=0;x<400;x+=6)pine(x,225,31+rand()*10)
+ return layer
+}
+function mount(canvas){
+ const c=canvas.getContext('2d'),{actor,box}=figures(c)
+ let bg,area=-1,last,events=[],pos=[]
+ return {
+  event(e){events.push({...e,at:performance.now()});if(events.length>24)events.shift()},
+  draw(s,now,playing){
+   if(area!==s.route){area=s.route;bg=landscape(area)}
+   if(playing||last===undefined)last=now
+   const time=last/500
+   c.drawImage(bg,0,0)
+   events=events.filter(e=>now-e.at<460)
+   for(let i=0;i<6;i++){
+    const h=s.team[i],x=172-Math.floor(i/2)*43+(i%2)*16,y=150+(i%2)*27
+    const a=events.find(e=>e.actor===i&&['attack','critical'].includes(e.type))
+    const pulse=a?Math.sin((now-a.at)*Math.PI/460):0
+    pos[i]=[x,y]
+    actor(x+pulse*11,y+Math.round(Math.sin(time*4+i)),h.job,pulse>.3,!h.hp)
+    box(x-7,y+4,14,2,dark);box(x-7,y+4,14*h.hp/h.max,1,colors[h.job])
+    if(a)for(let q=0;q<5;q++)box(x+12+(277-x)*Math.min(1,(now-a.at)/330)-q*3,y-10+(162-y)*pulse,3,2,colors[h.job])
+   }
+   const e=s.enemy,x=302+Math.round(4*Math.sin(time)),y=164+Math.round(Math.sin(time*3)*2)
+   box(x-25,165,50,4,'#19243888')
+   const body=['#bf6041','#c38540','#a2546b','#537394'][e.id%4]
+   for(const side of [-1,1]){
+    const a=x+side*13
+    box(a-6,y-38,12,18,dark);box(a-4,y-36,8,10,'#ffc57d')
+    box(a+side*3-3,y-43,6,10,dark)
+    box(a-6,y-5,12,7,dark)
+   }
+   box(x-20,y-27,40,24,dark);box(x-16,y-31,32,31,dark)
+   box(x-18,y-25,36,20,body);box(x-15,y-29,30,24,body)
+   box(x-14,y-27,22,2,'#ffd383');box(x-14,y-14,23,10,'#ffe3b4')
+   box(x-15,y-20,6,6,dark);box(x+3,y-20,6,6,dark)
+   box(x-13,y-18,2,2,'white');box(x+4,y-18,2,2,'white')
+   box(x-7,y-13,5,3,dark);box(x-11,y-7,13,1,dark)
+   box(x-22,y-52,44,4,dark);box(x-21,y-51,42*e.hp/e.maxHp,2,'#fa8060')
+   c.font='bold 8px sans-serif';c.textAlign='center'
+   for(const a of events.slice(-5)){
+    const age=(now-a.at)/460
+    if(['attack','critical','heal','hit'].includes(a.type)){
+     const enemy=['attack','critical'].includes(a.type)
+     const [px,py]=enemy?[x-33+a.actor*10,y-32]:pos[a.actor]
+     c.fillStyle=a.type==='heal'?'#afffb4':a.type==='hit'?'#ff9991':a.type==='critical'?'#ffdd67':'#fff'
+     c.shadowColor=dark;c.shadowBlur=2;c.fillText((a.type==='heal'?'+':'−')+a.value,px,py-18-age*14);c.shadowBlur=0
+    }
+   }
+   for(let i=0;i<22;i++)box((i*73+time*6)%400,70+Math.sin(time+i)*5+i*5,1,1,'#fff5ae')
+  }
+ }
+}
+
+return {mount,colors,portrait}
+})()
+const workerURL=URL.createObjectURL(new Blob(["const data={\"jobs\":[\"전사\",\"도적\",\"주술사\",\"도사\"],\"xp\":[[0,300,300,300,300,1200,1200,1200,1200,2400,2400,2400,4800,4800,4800,7200,9600,9600,19200,19200,19200,38400,38400,38400,57600,76800,76800,115200,153600,148100,189300,225000,225000,268800,348300,304500,337500,450000,450000,470760,491520,491520,605760,720000,720000,983040,983040,983040,1440000,1440000,1440000,1634200,1634200,1634200,2400000,2400000,2400000,3500000,5500000,4500000,7400000,7400000,8400000,9320000,8320000,9320000,10452060,11000000,13000000,15000000,17000000,20000000,23000000,25000000,30000000,55000000,22500000,45000000,47500000,50000000,55000000,60000000,65000000,70000000,80000000,90000000,95000000,105000000,105000000,145000000,130000000,100000000,100000000,110000000,120000000,130000000,120000000,220000000,230000000],[0,300,300,300,300,900,780,960,980,1920,1920,1920,3840,3840,3840,7680,7680,7680,15360,15360,15360,30720,30720,30720,61440,61440,61440,122880,122880,122880,180000,180000,180000,247880,247880,247880,360000,360000,360000,391608,391608,391608,578000,578000,578000,783216,783216,783216,1151000,1151000,1151000,1310360,1310360,1310360,1920000,1920000,1920000,3700000,4200000,4200000,5120000,5620000,6120000,7318000,7818000,7318000,8656400,8656400,8656400,5652448,15000000,11500000,11500000,12500000,13500000,19500000,20000000,26500000,23000000,29500000,31500000,38000000,39000000,40000000,42500000,47500000,52500000,57500000,60000000,70000000,80000000,90000000,100000000,100000000,120000000,130000000,150000000,150000000,300000000],[0,300,300,300,300,955,1085,1080,1080,2160,2160,2160,4320,4320,4320,8640,8640,8640,17280,17280,17280,34560,34560,34560,69120,69120,69120,138240,138240,138240,201250,201250,201250,273240,273240,273240,407500,407500,407500,441184,441184,441184,649000,649000,649000,882368,882368,882368,1298000,1298000,1298000,1472280,1472280,1472280,2160000,2160000,2160000,2850000,4850000,4850000,5760000,6760000,7760000,8489000,7489000,8489000,9732177,8777177,12500000,20500000,21000000,26000000,30000000,35000000,35000000,50000000,50000000,60000000,65000000,70000000,75000000,80000000,90000000,95000000,100000000,105000000,110000000,110000000,120000000,120000000,30000000,130000000,150000000,160000000,160000000,170000000,190000000,200000000,200000000],[0,300,300,300,300,1045,865,1210,1440,2030,1930,1990,4320,4320,4320,8640,8630,8650,17280,17280,17280,34330,34230,34280,69060,69060,69060,139120,139120,139120,191250,191250,161480,217880,267880,393730,407500,407500,407500,441182,441180,441189,644000,644000,644000,882368,882368,882368,1298000,1298000,1298000,1487280,1487280,1487280,2160000,2160000,2160000,3342750,4852252,4349998,6580000,6830000,7330000,7994000,7994000,7994000,9776730,9413200,10413200,10948974,12100000,17852250,19250000,20000000,21750000,28500000,30000000,32000000,39000000,39750000,42000000,49000000,50750000,57500000,62250000,70000000,80000000,90250000,100000000,100000000,115000000,191250000,130000000,130000000,140000000,42500000,150000000,150000000,167500000]],\"growth\":[[[0,0],[45,25],[45,25],[45,25],[45,25],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10],[70,10]],[[0,0],[45,25],[45,25],[45,25],[45,25],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20],[55,20]],[[0,0],[45,25],[45,25],[45,25],[45,25],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35],[35,35]],[[0,0],[45,25],[45,25],[45,25],[45,25],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30],[45,30]]],\"promotions\":[[[70000,0,\"팔괘*1\"],[200000,0,\"수룡의비늘*1|화룡의비늘*1\"],[600000,0,\"천성현의증표*1\"]],[[65000,0,\"팔괘*1\"],[220000,0,\"수룡의비늘*1|화룡의비늘*1\"],[600000,0,\"천성현의증표*1\"]],[[30000,20000,\"팔괘*1\"],[150000,100000,\"수룡의비늘*1|화룡의비늘*1\"],[300000,500000,\"천성현의증표*1\"]],[[25000,25000,\"팔괘*1\"],[80000,70000,\"수룡의비늘*1|화룡의비늘*1\"],[250000,250000,\"천성현의증표*1\"]]],\"tiers\":[[[[0,10000000,50],[800000,20000000,50],[1000000,50000000,50],[1200000,100000000,50],[1500000,200000000,50],[1700000,300000000,50],[2000000,400000000,50],[2200000,600000000,50],[2500000,900000000,50],[3000000,2000000000,50],[3100000,2000000000,25],[3200000,2000000000,10],[3300000,2000000000,5],[3400000,2000000000,3],[3500000,2000000000,1]],[[0,10000000,25],[100000,40000000,25],[150000,50000000,25],[200000,100000000,25],[250000,200000000,25],[300000,200000000,25],[400000,400000000,25],[450000,600000000,25],[500000,1000000000,25],[550000,2000000000,25],[600000,2000000000,15],[650000,2000000000,10],[700000,2000000000,5]]],[[[0,10000000,50],[800000,20000000,50],[1000000,50000000,50],[1200000,100000000,50],[1500000,200000000,50],[1700000,300000000,50],[2000000,400000000,50],[2200000,600000000,50],[2500000,900000000,50],[3000000,2000000000,50],[3100000,2000000000,25],[3200000,2000000000,10],[3300000,2000000000,5],[3400000,2000000000,3],[3500000,2000000000,1]],[[0,10000000,25],[100000,40000000,25],[150000,50000000,25],[200000,100000000,25],[250000,200000000,25],[300000,200000000,25],[400000,400000000,25],[450000,600000000,25],[500000,1000000000,25],[550000,2000000000,25],[600000,2000000000,15],[650000,2000000000,10],[700000,2000000000,5]]],[[[0,10000000,50],[400000,20000000,50],[500000,50000000,50],[600000,100000000,50],[700000,200000000,50],[800000,300000000,50],[900000,400000000,50],[1000000,600000000,50],[1100000,900000000,50],[1200000,1200000000,50],[1250000,2000000000,50],[1300000,2000000000,25],[1400000,2000000000,10],[1500000,2000000000,5]],[[0,10000000,25],[600000,20000000,25],[700000,50000000,25],[800000,100000000,25],[900000,200000000,25],[1000000,300000000,25],[1100000,400000000,25],[1200000,600000000,25],[1400000,900000000,25],[1550000,2000000000,25],[1600000,2000000000,15],[1650000,2000000000,10],[1700000,2000000000,5],[1750000,2000000000,3],[1800000,2000000000,1]]],[[[0,10000000,50],[400000,20000000,50],[500000,50000000,50],[600000,100000000,50],[700000,200000000,50],[800000,300000000,50],[900000,400000000,50],[1000000,600000000,50],[1100000,900000000,50],[1200000,1200000000,50],[1250000,2000000000,50],[1300000,2000000000,25],[1400000,2000000000,10],[1500000,2000000000,5]],[[0,10000000,25],[600000,20000000,25],[700000,50000000,25],[800000,100000000,25],[900000,200000000,25],[1000000,300000000,25],[1100000,400000000,25],[1200000,600000000,25],[1400000,900000000,25],[1550000,2000000000,25],[1600000,2000000000,15],[1650000,2000000000,10],[1700000,2000000000,5],[1750000,2000000000,3],[1800000,2000000000,1]]]],\"zones\":[{\"level\":1,\"name\":\"솔잎 언덕\",\"mobs\":[{\"id\":1,\"name\":\"다람쥐\",\"hp\":15,\"xp\":10,\"ac\":100,\"ai\":\"RETALIATE\",\"delay\":2.0,\"min\":1.0,\"max\":2.0,\"loot\":[[\"도토리\",1.43,5]]},{\"id\":4,\"name\":\"삽사리\",\"hp\":67,\"xp\":120,\"ac\":67,\"ai\":\"RETALIATE\",\"delay\":1.3,\"min\":11.0,\"max\":21.0,\"loot\":[[\"고기\",0.5,15]]}]},{\"level\":6,\"name\":\"이끼 숲\",\"mobs\":[{\"id\":177,\"name\":\"시궁쥐\",\"hp\":300,\"xp\":150,\"ac\":95,\"ai\":\"RETALIATE\",\"delay\":1.0,\"min\":8.0,\"max\":10.0,\"loot\":[[\"쥐고기\",0.75,10]]},{\"id\":8,\"name\":\"병든쥐\",\"hp\":320,\"xp\":250,\"ac\":90,\"ai\":\"RETALIATE\",\"delay\":1.2,\"min\":8.0,\"max\":10.0,\"loot\":[[\"쥐고기\",0.75,10]]}]},{\"level\":13,\"name\":\"은빛 골짜기\",\"mobs\":[{\"id\":9,\"name\":\"독사\",\"hp\":720,\"xp\":1000,\"ac\":75,\"ai\":\"RETALIATE\",\"delay\":1.2,\"min\":19.5,\"max\":25.5,\"loot\":[[\"뱀고기\",0.6,20]]},{\"id\":12,\"name\":\"청순록\",\"hp\":1300,\"xp\":2500,\"ac\":40,\"ai\":\"AGGRESSIVE\",\"delay\":1.2,\"min\":18.0,\"max\":22.0,\"loot\":[[\"사슴고기\",0.7,30]]}]},{\"level\":23,\"name\":\"단풍 고개\",\"mobs\":[{\"id\":316,\"name\":\"산돼지\",\"hp\":1500,\"xp\":2500,\"ac\":30,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":68.0,\"max\":72.0,\"loot\":[[\"산돼지고기\",0.5,100]]},{\"id\":14,\"name\":\"흑여우\",\"hp\":2300,\"xp\":3800,\"ac\":20,\"ai\":\"RETALIATE\",\"delay\":1.2,\"min\":46.5,\"max\":53.5,\"loot\":[[\"여우모피\",0.6,40]]},{\"id\":317,\"name\":\"숲돼지\",\"hp\":2000,\"xp\":4500,\"ac\":20,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":70.0,\"max\":74.0,\"loot\":[[\"숲돼지고기\",0.5,200]]}]},{\"level\":34,\"name\":\"노을 길\",\"mobs\":[{\"id\":17,\"name\":\"불여우\",\"hp\":2750,\"xp\":13000,\"ac\":10,\"ai\":\"AGGRESSIVE\",\"delay\":1.2,\"min\":39.0,\"max\":46.0,\"loot\":[[\"여우모피\",0.6,40]]},{\"id\":318,\"name\":\"홍돼지\",\"hp\":5000,\"xp\":25000,\"ac\":0,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":83.0,\"max\":87.0,\"loot\":[[\"철단도\",0.2,400],[\"철도\",0.5,750]]},{\"id\":325,\"name\":\"자호\",\"hp\":6000,\"xp\":25000,\"ac\":0,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":109.0,\"max\":122.0,\"loot\":[[\"자호의가죽\",0.4,75]]}]},{\"level\":48,\"name\":\"황혼 사원\",\"mobs\":[{\"id\":319,\"name\":\"구미호\",\"hp\":9999,\"xp\":50000,\"ac\":-10,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":88.0,\"max\":92.0,\"loot\":[[\"여우모피\",0.6,40]]},{\"id\":333,\"name\":\"거미\",\"hp\":8000,\"xp\":55000,\"ac\":-10,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":155.0,\"max\":165.0,\"loot\":[[\"호박\",0.15,500]]},{\"id\":339,\"name\":\"전갈\",\"hp\":8000,\"xp\":85000,\"ac\":-10,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":160.0,\"max\":200.0,\"loot\":[[\"호박\",0.15,500]]}]},{\"level\":61,\"name\":\"돌인형 정원\",\"mobs\":[{\"id\":329,\"name\":\"목각인형\",\"hp\":17000,\"xp\":110000,\"ac\":-13,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":230.0,\"max\":270.0,\"loot\":[[\"호박\",0.15,500]]},{\"id\":346,\"name\":\"해골\",\"hp\":18000,\"xp\":130000,\"ac\":-15,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":100.0,\"max\":150.0,\"loot\":[[\"호박\",0.1,500]]},{\"id\":352,\"name\":\"유령\",\"hp\":18000,\"xp\":130000,\"ac\":-15,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":180.0,\"max\":220.0,\"loot\":[[\"호박\",0.1,500]]}]},{\"level\":72,\"name\":\"잿빛 성터\",\"mobs\":[{\"id\":348,\"name\":\"해골전사\",\"hp\":20000,\"xp\":200000,\"ac\":-20,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":150.0,\"max\":170.0,\"loot\":[[\"현철중검\",0.15,2000]]},{\"id\":349,\"name\":\"해골도적\",\"hp\":20000,\"xp\":200000,\"ac\":-20,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":150.0,\"max\":170.0,\"loot\":[[\"야월도\",0.15,1500]]},{\"id\":359,\"name\":\"흑해골\",\"hp\":20000,\"xp\":170000,\"ac\":-15,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":200.0,\"max\":250.0,\"loot\":[[\"진호박\",0.1,750]]}]},{\"level\":84,\"name\":\"도깨비 능선\",\"mobs\":[{\"id\":371,\"name\":\"도깨비\",\"hp\":38000,\"xp\":300000,\"ac\":-24,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":290.0,\"max\":330.0,\"loot\":[[\"호박\",0.15,500]]},{\"id\":372,\"name\":\"도깨비불\",\"hp\":38000,\"xp\":300000,\"ac\":-24,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":255.0,\"max\":342.5,\"loot\":[[\"호박\",0.15,500]]},{\"id\":369,\"name\":\"사령\",\"hp\":30000,\"xp\":250000,\"ac\":-20,\"ai\":\"AGGRESSIVE\",\"delay\":1.1,\"min\":210.0,\"max\":250.0,\"loot\":[[\"철검\",0.016666666666666666,2000]]}]},{\"level\":93,\"name\":\"해무 협곡\",\"mobs\":[{\"id\":383,\"name\":\"몽달귀신\",\"hp\":50000,\"xp\":450000,\"ac\":-44,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":895.0,\"max\":905.0,\"loot\":[[\"진호박\",0.2,750],[\"호박\",0.2,500]]},{\"id\":388,\"name\":\"불귀신\",\"hp\":50000,\"xp\":500000,\"ac\":-44,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":800.0,\"max\":1200.0,\"loot\":[[\"진호박\",0.2,750],[\"호박\",0.2,500]]},{\"id\":398,\"name\":\"청달걀귀신\",\"hp\":50000,\"xp\":710000,\"ac\":-44,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":800.0,\"max\":1200.0,\"loot\":[[\"청호박\",0.2,500]]}]},{\"level\":99,\"name\":\"붉은 봉우리\",\"mobs\":[{\"id\":423,\"name\":\"폭염익룡\",\"hp\":130000,\"xp\":1400000,\"ac\":-50,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":1795.0,\"max\":1805.0,\"loot\":[[\"염룡의꼬리\",0.05,25000]]},{\"id\":1087,\"name\":\"고양인어\",\"hp\":90000,\"xp\":600000,\"ac\":-40,\"ai\":\"RUN_AWAY\",\"delay\":0.9,\"min\":600.0,\"max\":700.0,\"loot\":[[\"인어의심장\",0.03571428571428571,5000]]},{\"id\":486,\"name\":\"파선녀\",\"hp\":90000,\"xp\":780000,\"ac\":-44,\"ai\":\"AGGRESSIVE\",\"delay\":1.0,\"min\":295.0,\"max\":305.0,\"loot\":[[\"호박\",0.3,500]]}]},{\"level\":100,\"name\":\"구름 절벽\",\"mobs\":[{\"id\":1036,\"name\":\"선비평민\",\"hp\":600000,\"xp\":2000000,\"ac\":-45,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":5500.0,\"max\":5600.0,\"loot\":[[\"녹호박단추\",0.15,300]]},{\"id\":1037,\"name\":\"선비검객\",\"hp\":700000,\"xp\":2500000,\"ac\":-45,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":7000.0,\"max\":7500.0,\"loot\":[[\"녹호박단추\",0.15,300]]}]},{\"level\":101,\"name\":\"월영산 정상\",\"mobs\":[{\"id\":1135,\"name\":\"월연\",\"hp\":1340000,\"xp\":5600000,\"ac\":-80,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":4515.0,\"max\":4525.0,\"loot\":[[\"황호박\",0.35,500]]},{\"id\":1131,\"name\":\"파연\",\"hp\":1300000,\"xp\":4700000,\"ac\":-80,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":4515.0,\"max\":4525.0,\"loot\":[[\"진호박\",0.35,750]]},{\"id\":1137,\"name\":\"월선\",\"hp\":1340000,\"xp\":6800000,\"ac\":-80,\"ai\":\"AGGRESSIVE\",\"delay\":0.9,\"min\":4515.0,\"max\":4525.0,\"loot\":[[\"자호박\",0.35,500]]}]}],\"items\":[{\"uses\":1,\"hp\":500,\"mp\":0,\"name\":\"웅담\",\"price\":100},{\"uses\":200,\"hp\":-1,\"mp\":30,\"name\":\"동동주\",\"price\":10}]}\n\nconst presets=[\n {name:'균형형',party:[0,0,1,2,2,3]},\n {name:'마법 집중',party:[0,2,2,2,2,3]},\n {name:'이중 회복',party:[0,1,1,2,3,3]},\n {name:'근접 돌격',party:[0,0,1,1,1,3]},\n {name:'무도사',party:[0,0,1,1,2,2]}\n]\nconst divide=(exp,n,poet)=>n?Math.floor(exp*(poet&&n>1?11:10)/(10*n)):0\nconst {xp,growth,promotions,tiers,zones,items}=data\nconst copy=structuredClone\nfunction next(h){\n if(h.lv<99)return xp[h.job][h.lv]\n if(h.stage===3)return Infinity\n const goal=promotions[h.job][h.stage]\n for(let i=0;i<2;i++){\n  const base=i?h.mana:h.max\n  if(base<goal[i]){\n   const [,price,add]=tiers[h.job][i].findLast(r=>r[0]<=base)\n   return [price,i,add]\n  }\n }\n return 0\n}\nfunction gain(h,amount){\n h.xp+=amount\n h.total+=amount\n while(h.stage<3){\n  const need=next(h)\n  if(Array.isArray(need)){\n   if(h.xp<need[0])break\n   h.xp-=need[0]\n   if(need[1]){h.mana+=need[2];h.mp+=need[2]}\n   else {h.max+=need[2];h.hp+=need[2]}\n  }else if(need===0){h.stage++}\n  else if(h.xp>=need){\n   h.xp-=need\n   const [hp,mp]=growth[h.job][h.lv++]\n   h.max+=hp+5;h.mana+=mp+5;h.hp=h.max;h.mp=h.mana\n  }else break\n }\n}\nfunction hero(job,id,level){\n const h={id,job,lv:1,stage:0,xp:0,total:0,hp:120,max:120,mp:60,mana:60,down:0,deaths:0,damage:0,healing:0}\n while(h.lv<level)gain(h,next(h))\n return h\n}\nfunction create({party=presets[0].party,level=1,zone=-1,seed=42}={}){\n if(!Array.isArray(party)||party.length!==6||party.some(j=>!Number.isInteger(j)||j<0||j>3))throw Error('직업 6명을 선택하세요.')\n if(!Number.isInteger(level)||level<1||level>99||!Number.isInteger(zone)||zone< -1||zone>=zones.length||!Number.isInteger(seed))throw Error('잘못된 시작 설정')\n const s={version:1,seed,level,zone,route:0,time:0,kills:0,earned:0,coins:5000,spent:0,gross:0,herbs:0,cups:0,left:0,deadTime:0,wipes:0,marks:[level===99?0:null,null,null,null],team:party.map((j,i)=>hero(j,i,level)),enemy:null}\n spawn(s)\n return restore(s)\n}\nfunction rand(s){\n s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0\n return s.seed/4294967296\n}\nfunction spawn(s){\n const rank=Math.min(...s.team.map(h=>h.lv+h.stage))\n s.route=s.zone<0?zones.findLastIndex(z=>rank>=z.level):s.zone\n const pool=zones[s.route].mobs\n const m=pool[Math.floor(rand(s)*pool.length)]\n s.enemy={...m,maxHp:m.hp,wait:Math.min(1,m.delay),threat:Array(6).fill(0),target:-1}\n}\nfunction use(s,h,i){\n const item=items[i]\n if(i&&h.hp<=1)return\n if(!i||!s.left){\n  if(s.coins<item.price)return\n  s.coins-=item.price;s.spent+=item.price\n  if(i)s.left=item.uses\n }\n if(i){s.cups++;s.left--}else s.herbs++\n h.hp=Math.min(h.max,h.hp+item.hp);h.mp=Math.min(h.mana,h.mp+item.mp)\n}\nfunction tick(s,emit){\n const t=s.team,e=s.enemy\n s.time++\n for(const h of t){\n  if(!h.hp){\n   s.deadTime++\n   if(--h.down<=0){h.hp=h.max;h.mp=h.mana;emit('return',h.id)}\n  }\n }\n for(const h of t){\n  if(!h.hp)continue\n  const j=h.job\n  h.mp=Math.min(h.mana,h.mp+Math.ceil(h.mana*.0008))\n  if(h.mp<30&&j>=2)use(s,h,1)\n  if(h.hp<h.max*.56)use(s,h,0)\n  if(j===3){\n   const ghost=t.find(x=>!x.hp)\n   if(ghost&&h.mp>=40){\n    h.mp-=40;ghost.hp=Math.ceil(ghost.max*.55);ghost.down=0\n    emit('revive',ghost.id,h.id);continue\n   }\n   let low=h\n   for(const a of t)if(a.hp&&a.hp/a.max<low.hp/low.max)low=a\n   if(low.hp<low.max*.72&&h.mp>=15){\n    const heal=Math.min(low.max-low.hp,Math.ceil(35+h.lv*4+h.mana*.15))\n    low.hp+=heal;h.mp-=15;h.healing+=heal;emit('heal',low.id,heal);continue\n   }\n  }\n  const spell=j>=2&&h.mp>=18\n  if(spell)h.mp-=18\n  const power=9+h.lv*1.5+h.lv**2*.106+(h.max+h.mana)*.071\n  const scale=spell?(j===2?1.68:.79):[1,1.2,.42,.43][j]\n  const crit=rand(s)<.2\n  const raw=power*scale*(.8+rand(s)*.4)*(crit?2:1)\n  const damage=Math.min(e.hp,Math.max(1,Math.floor(raw*Math.max(.12,1+e.ac/100))))\n  e.hp-=damage;h.damage+=damage\n  e.threat[h.id]+=damage*(j===0?2:1)\n  emit(crit?'critical':'attack',h.id,damage)\n  if(e.hp<=0){\n   const live=t.filter(a=>a.hp>0)\n   const share=divide(e.xp,live.length,live.some(a=>a.job===3))\n   for(const a of live)gain(a,share)\n   let gold=0\n   for(const [,qty,price] of e.loot)gold+=(Math.floor(qty)+Number(rand(s)<qty%1))*price\n   s.gross+=gold;s.coins+=gold;s.kills++;s.earned+=share*live.length\n   for(let m=0;m<4;m++)if(s.marks[m]===null&&t.every(a=>a.lv===99&&a.stage>=m))s.marks[m]=s.time\n   emit('kill',e.name,{share,gold})\n   spawn(s)\n   return\n  }\n }\n e.wait-=1\n while(e.wait<=0){\n  e.wait+=e.delay\n  if(['NONE','INERT'].includes(e.ai)||e.max<=0)break\n  const alive=t.filter(h=>h.hp)\n  if(!alive.length)break\n  const top=alive.reduce((p,h)=>e.threat[p.id]>=e.threat[h.id]?p:h)\n  let victim=t[e.target]\n  if(!victim?.hp||e.threat[top.id]>1.1*e.threat[victim.id])victim=top\n  e.target=victim.id\n  const d=Math.floor((e.min+rand(s)*(e.max-e.min+1))*[.63,.86,1,.93][victim.job])\n  victim.hp=Math.max(0,victim.hp-d)\n  emit('hit',victim.id,d)\n  if(!victim.hp){\n   victim.down=25;victim.deaths++;e.threat[victim.id]=0\n   emit('death',victim.id)\n   if(alive.length===1)s.wipes++\n  }\n }\n}\nfunction restore(state){\n const s=copy(state)\n if(s.version!==1||s.team.length!==6)throw Error('지원하지 않는 저장 형식')\n const listeners=new Set()\n const emit=(type,actor,value)=>{for(const fn of listeners)fn({time:s.time,type,actor,value})}\n return {\n  view:()=>copy(s),\n  on(fn){listeners.add(fn);return ()=>listeners.delete(fn)},\n  route(i){if(!Number.isInteger(i)||i< -1||i>=zones.length)throw Error('알 수 없는 지역');s.zone=i;spawn(s)},\n  run(seconds){\n   if(!Number.isSafeInteger(seconds)||seconds<0)throw Error('정수 초를 입력하세요.')\n   for(let n=0;n<seconds;n++)tick(s,emit)\n  }\n }\n}\nfunction report(s){\n const rate=3600/(s.time||1)\n return {seconds:s.time,kills:s.kills,kph:Math.round(s.kills*rate),xpHour:Math.round(s.earned*rate/6),\n  herbs:s.herbs,cups:s.cups,gross:s.gross,spent:s.spent,net:s.gross-s.spent,\n  uptime:+(100*(1-s.deadTime/(6*(s.time||1)))).toFixed(3),\n  deaths:s.team.reduce((a,h)=>a+h.deaths,0),wipes:s.wipes,marks:s.marks}\n}\nfunction distance(h){\n if(h.lv<99)return xp[h.job].slice(h.lv,Math.min(99,h.lv+4)).reduce((a,b)=>a+b,0)-h.xp\n if(h.stage===3)return Infinity\n let sum=-h.xp\n for(let i=0;i<2;i++){\n  let base=i?h.mana:h.max\n  const goal=promotions[h.job][h.stage][i]\n  const rows=tiers[h.job][i]\n  while(base<goal){\n   const [,price,inc]=rows.findLast(r=>r[0]<=base)\n   const end=Math.min(goal,rows.find(r=>r[0]>base)?.[0]??goal)\n   const count=Math.ceil((end-base)/inc)\n   sum+=price*count;base+=inc*count\n  }\n }\n return sum\n}\nfunction project(config={}){\n let sim=create(config)\n for(let pass=0;pass<1800;pass++){\n  const prev=sim.view()\n  sim.run(240)\n  const s=sim.view()\n  if(s.marks[3]!==null)return s.marks\n  const gains=s.team.map((h,i)=>h.total-prev.team[i].total)\n  if(!gains.some(Boolean))return s.marks\n  if(prev.route!==s.route||prev.team.some((h,i)=>h.stage!==s.team[i].stage||h.lv!==s.team[i].lv))continue\n  let factor=Infinity\n  for(const h of s.team)if(gains[h.id])factor=Math.min(factor,distance(h)/gains[h.id]*(h.lv===99?.60:.98))\n  if(!Number.isFinite(factor))return s.marks\n  if(factor<1)continue\n  const steps=Math.floor(factor)\n  s.time+=steps*240\n  s.coins=Math.max(0,s.coins+steps*(s.coins-prev.coins))\n  for(const h of s.team){\n   const down=!h.hp\n   gain(h,gains[h.id]*steps)\n   if(down)h.hp=0\n  }\n  sim=restore(s)\n }\n return sim.view().marks\n}\nfunction compare(config,seconds=3600){\n const sim=create(config)\n sim.run(seconds)\n return {...report(sim.view()),projectedSeconds:project(config)}\n}\n\nself.onmessage=({data})=>{\n const {configs,seconds,exact}=data\n const cache=new Map()\n for(const cfg of configs){\n  const key=cfg.party.join('')\n  if(!cache.has(key)){\n   if(!exact)cache.set(key,compare(cfg,seconds))\n   else{\n    const sim=create(cfg)\n    sim.run(seconds)\n    const metrics=report(sim.view())\n    for(let t=seconds;t<15000000&&sim.view().marks[3]===null;t+=100000)sim.run(Math.min(100000,15000000-t))\n    cache.set(key,{...metrics,projectedSeconds:sim.view().marks})\n   }\n  }\n  self.postMessage({cfg,...cache.get(key)})\n }\n self.postMessage(null)\n}\n"],{type:'text/javascript'}))
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('ko-KR'),pad=n=>String(n).padStart(2,'0')
+const clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(pad).join(':')
+const timeText=n=>n==null?'미도달':Math.floor(n/3600)+'시간 '+Math.floor(n%3600/60)+'분'
+const scene=mount($('battle')),key='solwind.save.1'
+let sim=create(),s,logs=[],running=false,speed=1,acc=0,last=performance.now(),skip=false
+try{const prev=localStorage.getItem(key);if(prev)sim=restore(JSON.parse(prev))}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s));$('saved').textContent='기기 저장됨'}
+ catch{$('saved').textContent='저장 불가'}
+}
+function note(t,text){logs.unshift('<div><span>'+clock(t)+'</span>'+text+'</div>');logs.length=Math.min(3,logs.length)}
+function bind(){
+ s=sim.view();logs=[];note(s.time,s.time?'저장된 원정을 불러왔습니다.':'원정대가 출발을 기다립니다.')
+ $('zone').value=s.zone
+ $('party').innerHTML=s.team.map(h=>'<div class="member"><canvas width="32" height="32"></canvas><div><div class="row"><b style="color:'+colors[h.job]+'">'+data.jobs[h.job]+'</b><small></small></div><div class="track"><i></i></div><div class="track mp"><i></i></div></div></div>').join('')
+ s.team.forEach((h,i)=>portrait($('party').children[i].firstChild,h.job))
+ sim.on(e=>{
+  if(skip)return
+  scene.event(e)
+  if(e.type==='kill')note(e.time,e.actor+' 처치 · 경험치 +'+num(e.value.share)+' · '+num(e.value.gold)+'전')
+  if(['death','revive','return'].includes(e.type))note(e.time,(e.actor+1)+'번 '+data.jobs[s.team[e.actor].job]+' '+({death:'쓰러짐',revive:'부활',return:'복귀'})[e.type])
+ })
+ render()
+}
+function render(){
+ const r=report(s)
+ $('place').textContent=data.zones[s.route].name
+ $('route').textContent='원정 '+pad(s.route+1)+'   ·   '+(running?'사냥 중':'대기 중')
+ $('toggle').textContent=running?'Ⅱ  일시정지':s.time?'▶  이어서 사냥':'▶  사냥 시작'
+ $('clock').textContent=clock(s.time)
+ $('foe').textContent=s.enemy.name+'   '+num(s.enemy.hp)+' HP'
+ $('bonus').textContent=s.team.filter(h=>h.hp).length>1&&s.team.some(h=>h.job===3&&h.hp)?'도사 +10%':'기본 분배'
+ s.team.forEach((h,i)=>{
+  const el=$('party').children[i]
+  el.querySelector('small').textContent=h.hp?'Lv. '+h.lv+(h.stage?' · '+h.stage+'차':''):'복귀 '+h.down+'초'
+  el.title='HP '+h.hp+'/'+h.max+' · MP '+h.mp+'/'+h.mana+' · 경험치 '+num(h.total)+' · 피해 '+num(h.damage)
+  const bars=el.querySelectorAll('i')
+  bars[0].style.width=h.hp*100/h.max+'%';bars[1].style.width=h.mp*100/h.mana+'%'
+ })
+ $('totals').innerHTML=[['처치 수',num(s.kills)+' 마리'],['시간당 경험치 · 1인',num(r.xpHour)],['공용 가방',num(s.coins)+' 전'],['웅담 · 동동주',num(s.herbs)+'개 / '+num(s.cups)+'잔'],['생존율',r.uptime+'%']].map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('')
+ $('steps').innerHTML=['Lv. 99','1차 승급','2차 승급','3차 승급'].map((a,i)=>'<div class="'+(s.marks[i]!=null?'on':'')+'"><span>'+a+'</span><b>'+(s.marks[i]==null?s.team.filter(h=>h.lv===99&&h.stage>=i).length+' / 6명':clock(s.marks[i]))+'</b></div>').join('')
+ $('deaths').textContent='사망 '+r.deaths+'회 · 매각 '+num(s.gross)+'전'
+ $('log').innerHTML=logs.join('')
+}
+function advance(n){
+ sim.run(n);s=sim.view();render()
+}
+function play(v){running=v;last=performance.now();acc=0;save();render()}
+function frame(now){
+ if(running){
+  acc+=Math.max(0,Math.min(1,(now-last)/1000))*speed
+  if(acc>=1){advance(Math.floor(acc));acc%=1}
+ }
+ last=now
+ if(!$('play').hidden)scene.draw(s,now,running)
+ requestAnimationFrame(frame)
+}
+$('zone').innerHTML='<option value="-1">자동 이동</option>'+data.zones.map((z,i)=>'<option value="'+i+'">'+z.name+'</option>').join('')
+$('zone').onchange=()=>{sim.route(+$('zone').value);note(s.time,'이동 · '+$('zone').selectedOptions[0].text);advance(0);save()}
+$('toggle').onclick=()=>play(!running)
+$('skip').onclick=()=>{skip=true;const k=s.kills;advance(600);skip=false;note(s.time,'10분 동안 '+(s.kills-k)+'마리 처치');render();save()}
+for(const n of [1,5,30,120]){
+ const el=document.createElement('button')
+ el.textContent=n+'×';el.classList.toggle('active',n===speed)
+ el.onclick=()=>{speed=n;for(const b of $('speed').children)b.classList.toggle('active',b===el)}
+ $('speed').append(el)
+}
+const choose=party=>{
+ $('slots').innerHTML=party.map((j,i)=>'<label>'+(i+1)+'번<select>'+data.jobs.map((n,k)=>'<option value="'+k+'" '+(j===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')
+}
+for(const p of presets){
+ const b=document.createElement('button');b.type='button';b.textContent=p.name;b.onclick=()=>choose(p.party);$('presets').append(b)
+}
+$('configure').onclick=()=>{play(false);choose(s.team.map(h=>h.job));$('startLv').value=s.level;$('setup').showModal()}
+$('cancel').onclick=()=>$('setup').close()
+$('config').onsubmit=e=>{
+ e.preventDefault()
+ sim=create({level:+$('startLv').value,party:Array.from($('slots').querySelectorAll('select'),el=>+el.value)})
+ $('setup').close();bind();play(true)
+}
+$('rules').onclick=()=>{$('help').showModal()}
+$('close').onclick=()=>$('help').close()
+function page(compare){
+ play(false)
+ $('play').hidden=compare;$('analysis').hidden=!compare
+ $('gameTab').classList.toggle('active',!compare);$('compareTab').classList.toggle('active',compare)
+ window.scrollTo(0,0)
+}
+let worker,results=[]
+const lineup=cfg=>data.jobs.map((_,i)=>cfg.party.filter(x=>x===i).length).join(' · ')
+function table(labels,rows){
+ return '<table><thead><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function showResults(){
+ const high=Math.max(...results.map(r=>r.xpHour))
+ $('results').innerHTML=table(['파티','직업 구성','처치/h','경험치/h · 1인','웅담','동동주','판매(전)','지출(전)','순수입(전)','생존율','사망'],results.map(r=>[r.cfg.name,lineup(r.cfg),num(r.kph),r.xpHour===high?'<b class="best">'+num(r.xpHour)+'</b>':num(r.xpHour),num(r.herbs)+'개',num(r.cups)+'잔',num(r.gross),num(r.spent),num(r.net),r.uptime+'%',r.deaths]))
+ $('estimates').innerHTML=table(['파티','Lv. 99','1차 승급','2차 승급','3차 승급'],results.map(r=>[r.cfg.name,...r.projectedSeconds.map(timeText)]))
+}
+function trials(){
+ if(!$('trialLevel').reportValidity()||!$('seed').reportValidity()||!$('seed').value||!$('trialLevel').value)return
+ worker?.terminate();results=[]
+ $('results').innerHTML='';$('estimates').innerHTML='';$('run').disabled=true;$('export').disabled=true
+ $('status').textContent='같은 조건에서 원정대를 비교하는 중…'
+ const level=+$('trialLevel').value,seed=+$('seed').value,seconds=+$('duration').value
+ const exact=$('exact').checked
+ const configs=[{name:'내 편성',party:s.team.map(h=>h.job)},...presets].map(p=>({...p,level,seed}))
+ worker=new Worker(workerURL,{type:'module'})
+ worker.onerror=()=>{$('status').textContent='계산 중 오류가 발생했습니다.';$('run').disabled=false}
+ worker.onmessage=({data:r})=>{
+  if(r){results.push(r);showResults();$('status').textContent='조합 계산 중 · '+results.length+' / '+configs.length;return}
+  $('run').disabled=false;$('export').disabled=false
+  $('status').textContent=(exact?'정밀 계산 · ':'표본 추정 · ')+'Lv. '+level+'부터 '+seconds/3600+'시간 · 시드 '+seed+' · 가장 높은 시간당 경험치는 초록색으로 표시합니다.'
+  worker.terminate()
+ }
+ worker.postMessage({configs,seconds,exact:$('exact').checked})
+}
+$('export').onclick=()=>{
+ const rows=['파티,직업 구성,시드,시작레벨,시간(초),처치/h,경험치/h,웅담,동동주,판매,지출,순수입,생존율,사망,99예상초,1차예상초,2차예상초,3차예상초',...results.map(r=>[r.cfg.name,lineup(r.cfg),r.cfg.seed,r.cfg.level,r.seconds,r.kph,r.xpHour,r.herbs,r.cups,r.gross,r.spent,r.net,r.uptime,r.deaths,...r.projectedSeconds].join(','))]
+ const url=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}))
+ const a=document.createElement('a');a.href=url;a.download='solbaram.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+$('compareTab').onclick=$('forecast').onclick=()=>{page(true);$('trialLevel').value=s.level;trials()}
+$('run').onclick=trials
+$('gameTab').onclick=$('back').onclick=()=>page(false)
+bind()
+requestAnimationFrame(frame)
+setInterval(()=>{if(running)save()},4000)
+addEventListener('pagehide',save)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)})
+
+</script></body></html>
